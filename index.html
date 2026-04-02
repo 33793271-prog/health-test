@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>五脏健康自测题 - 智能评分版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+        
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2E7D32;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f4f0;
+        }
+        
+        .instructions {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.7;
+            padding: 12px;
+            background: #f8faf8;
+            border-radius: 10px;
+        }
+        
+        .question-list {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .question-item {
+            font-size: 15px;
+            padding: 15px;
+            background: #fafbfb;
+            border-radius: 12px;
+            border: 1px solid #f0f4f0;
+        }
+        
+        .question-text {
+            margin-bottom: 12px;
+            color: #333;
+            font-weight: 50;
+        }
+        
+        .options {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+        
+        .option-btn {
+            flex: 1;
+            padding: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: white;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-btn:hover {
+            border-color: #4CAF50;
+            color: #4CAF50;
+        }
+        
+        .option-btn.selected {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+            color: #2E7D32;
+            font-weight: 500;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+        
+        .submit-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-card {
+            display: none;
+            margin-top: 20px;
+            padding: 25px;
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1 dashed #e0e0e0;
+        }
+        
+        .result-title {
+            font-size: 20px;
+            color: #2E7D32;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .score-info {
+            font-size: 15px;
+            color: #666;
+        }
+        
+        .main-organ {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .main-organ-text {
+            font-size: 18px;
+            color: #2E7D32;
+            font-weight: 600;
+        }
+        
+        .score-detail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .organ-score {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            background: #f8faf8;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .organ-name {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .organ-score-num {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4CAF50;
+        }
+        
+        .care-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #2E7D32;
+            margin: 20px 0 12px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .care-title::before {
+            content: "🌿";
+            margin-right: 8px;
+            font-size: 16px;
+        }
+        
+        .care-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #555;
+            background: #f8faf8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .care-content p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .care-content p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .care-content p::before {
+            content: "✓";
+            color: #4CAF50;
+            margin-right: 8px;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+        
+        .care-tag {
+            font-weight: 600;
+            color: #2E7D32;
+            min-width: 40px;
+            display: inline-block;
+        }
+        
+        .supplement {
+            background: #f0f9f0;
+            border-left: 4px solid #4CAF50;
+            padding: 12px 15px;
+            margin-top: 15px;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .tips {
+            font-size: 13px;
+            color: #999;
+            text-align: center;
+            margin-top: 25px;
+            padding: 0 15px;
+        }
+        
+        .retry-btn {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .retry-btn:hover {
+            background: #e8f5e9;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 适配小屏手机 */
+        @media (max-width: 375px) {
+            .header h1 {
+                font-size: 22px;
+            }
+            .card-title {
+                font-size: 17px;
+            }
+            .options {
+                flex-direction: column;
+            }
+            .question-item {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>五脏健康自测题</h1>
+            <p>智能交互评分 | 25题精准检测 | 专属养护建议</p>
+        </div>
+        
+        <!-- 自测题目区域 -->
+        <div class="card" id="question-card">
+            <div class="card-title">开始你的健康自测</div>
+            <p class="instructions">
+                本自测题共25道，精准检测肝、心、脾、肺、肾五脏健康状态，每题选择符合自身的情况，系统将自动评分并生成专属养护建议。<br>
+                <strong style="color: #4CAF50;">答题规则：</strong>请根据近1-2个月的身体状态客观作答，每题选择「符合」或「不符合」
+            </p>
+            
+            <div class="question-list">
+                <!-- 1-5 肝脏相关 -->
+                <div class="question-item" data-organ="liver" data-question="1">
+                    <div class="question-text">1. 经常感到烦躁、易怒，或情绪低落、容易emo，难以控制情绪</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="liver" data-question="2">
+                    <div class="question-text">2. 眼睛干涩、模糊，或有黑眼圈、眼疲劳，迎风易流泪</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="liver" data-question="3">
+                    <div class="question-text">3. 经常头晕、头痛，尤其是两侧太阳穴部位，或有肢体麻木感</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="liver" data-question="4">
+                    <div class="question-text">4. 指甲易开裂、有竖纹，或颜色发暗、无光泽</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="liver" data-question="5">
+                    <div class="question-text">5. 熬夜后容易口苦、口臭，或晨起有明显口干感</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+
+                <!-- 6-10 心脏相关 -->
+                <div class="question-item" data-organ="heart" data-question="1">
+                    <div class="question-text">6. 运动后或情绪激动时，容易心慌、心悸、胸闷</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="heart" data-question="2">
+                    <div class="question-text">7. 经常失眠、多梦，尤其是夜间易醒，或入睡困难</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="heart" data-question="3">
+                    <div class="question-text">8. 面色苍白、无血色，或嘴唇、指甲发紫</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="heart" data-question="4">
+                    <div class="question-text">9. 容易疲劳、乏力，稍微活动就觉得气短、没精神</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="heart" data-question="5">
+                    <div class="question-text">10. 偶尔有胸闷、胸痛，休息后可缓解</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+
+                <!-- 11-15 脾脏相关 -->
+                <div class="question-item" data-organ="spleen" data-question="1">
+                    <div class="question-text">11. 饭后容易腹胀、嗳气，或有消化不良、食欲不振的情况</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="spleen" data-question="2">
+                    <div class="question-text">12. 大便稀溏、不成形，或黏腻不畅，容易粘在马桶上</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="spleen" data-question="3">
+                    <div class="question-text">13. 身体沉重、乏力，总觉得没力气，懒得动</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="spleen" data-question="4">
+                    <div class="question-text">14. 面色发黄、暗沉，或有眼袋、面部浮肿</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="spleen" data-question="5">
+                    <div class="question-text">15. 容易积食、反酸，吃生冷食物后会不舒服</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+
+                <!-- 16-20 肺脏相关 -->
+                <div class="question-item" data-organ="lung" data-question="1">
+                    <div class="question-text">16. 经常咳嗽、咳痰，尤其是晨起或换季时明显</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="lung" data-question="2">
+                    <div class="question-text">17. 容易感冒，免疫力较差，感冒后迟迟不好</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="lung" data-question="3">
+                    <div class="question-text">18. 胸闷、气短，稍微活动就会咳嗽、喘促</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="lung" data-question="4">
+                    <div class="question-text">19. 皮肤干燥、粗糙，容易起皮、瘙痒</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="lung" data-question="5">
+                    <div class="question-text">20. 鼻子干燥、易出血，或经常鼻塞、打喷嚏</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+
+                <!-- 21-25 肾脏相关 -->
+                <div class="question-item" data-organ="kidney" data-question="1">
+                    <div class="question-text">21. 经常腰膝酸软、无力，久坐或久站后加重</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="kidney" data-question="2">
+                    <div class="question-text">22. 夜间起夜次数≥2次，或有尿频、尿急的情况</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="kidney" data-question="3">
+                    <div class="question-text">23. 头发干枯、脱落严重，或发白速度较快</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="kidney" data-question="4">
+                    <div class="question-text">24. 手脚冰凉、畏寒怕冷，尤其冬季明显，不易回暖</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+                <div class="question-item" data-organ="kidney" data-question="5">
+                    <div class="question-text">25. 精神萎靡、健忘，注意力难以集中</div>
+                    <div class="options">
+                        <button class="option-btn" data-score="0">不符合</button>
+                        <button class="option-btn" data-score="1">符合</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="submit-btn" id="submit-btn" disabled>提交答案，查看我的健康报告</button>
+        </div>
+        
+        <!-- 加载动画 -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>正在分析你的健康数据...</p>
+        </div>
+        
+        <!-- 结果展示区域 -->
+        <div class="card result-card" id="result-card">
+            <div class="result-header">
+                <h2 class="result-title">你的五脏健康报告</h2>
+                <p class="score-info" id="total-score"></p>
+            </div>
+            
+            <div class="score-detail" id="score-detail">
+                <div class="organ-score">
+                    <div class="organ-name">肝脏</div>
+                    <div class="organ-score-num" id="liver-score">0/5</div>
+                </div>
+                <div class="organ-score">
+                    <div class="organ-name">心脏</div>
+                    <div class="organ-score-num" id="heart-score">0/5</div>
+                </div>
+                <div class="organ-score">
+                    <div class="organ-name">脾脏</div>
+                    <div class="organ-score-num" id="spleen-score">0/5</div>
+                </div>
+                <div class="organ-score">
+                    <div class="organ-name">肺脏</div>
+                    <div class="organ-score-num" id="lung-score">0/5</div>
+                </div>
+                <div class="organ-score">
+                    <div class="organ-name">肾脏</div>
+                    <div class="organ-score-num" id="kidney-score">0/5</div>
+                </div>
+            </div>
+            
+            <div class="main-organ" id="main-organ">
+                <p class="main-organ-text" id="main-organ-text">你的五脏状态良好，继续保持健康习惯哦！</p>
+            </div>
+            
+            <div id="care-advice"></div>
+            
+            <div class="supplement">
+                补充建议：若多个脏腑需调理，优先保证睡眠和饮食均衡，再针对性调整运动和情绪，循序渐进改善，切勿急于求成。
+            </div>
+            
+            <button class="retry-btn" id="retry-btn">重新自测</button>
+        </div>
+        
+        <p class="tips">本自测题仅为健康参考，不替代专业医疗诊断<br>如有明显身体不适，请及时就医检查</p>
+    </div>
+
+    <script>
+        // 初始化变量
+        const scores = {
+            liver: 0,
+            heart: 0,
+            spleen: 0,
+            lung: 0,
+            kidney: 0
+        };
+        let answeredCount = 0;
+        const totalQuestions = 25;
+        
+        // 获取元素
+        const optionBtns = document.querySelectorAll('.option-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const questionCard = document.getElementById('question-card');
+        const loading = document.getElementById('loading');
+        const resultCard = document.getElementById('result-card');
+        const retryBtn = document.getElementById('retry-btn');
+        
+        // 脏腑名称映射
+        const organNames = {
+            liver: '肝脏',
+            heart: '心脏',
+            spleen: '脾脏',
+            lung: '肺脏',
+            kidney: '肾脏'
+        };
+        
+        // 养护建议数据
+        const careAdvices = {
+            liver: {
+                title: '肝脏重点养护建议',
+                content: [
+                    '吃：多吃疏肝理气、养肝明目食物，如芹菜、菠菜、菊花、枸杞、桑葚、乌梅，避免辛辣、油腻、生冷食物，少喝酒；',
+                    '睡：23点前入睡，保证7-8小时睡眠，避免熬夜（熬夜最伤肝），午睡15-30分钟，帮助肝脏修复；',
+                    '动：选择舒缓的运动，如散步、慢跑、瑜伽、八段锦，每天30分钟，避免剧烈运动，促进肝气疏泄；',
+                    '乐：保持情绪舒畅，多听舒缓的音乐，避免长期焦虑、易怒，可通过养花、喝茶、聊天缓解压力；',
+                    '调：避免长时间看电子屏幕，每看1小时休息5分钟，做眼保健操；偶尔按揉太冲穴（足背第一、二跖骨间），每次1分钟。'
+                ]
+            },
+            heart: {
+                title: '心脏重点养护建议',
+                content: [
+                    '吃：多吃养心安神、活血化瘀食物，如红枣、桂圆、莲子、丹参、山楂、菠菜，少吃高油、高盐、高糖食物；',
+                    '睡：22:30前入睡，保证充足睡眠，避免熬夜和过度劳累，睡前可喝一杯温牛奶，帮助安神；',
+                    '动：选择温和的有氧运动，如快走、太极拳、慢跑，每天20-30分钟，避免剧烈运动和过度憋气；',
+                    '乐：保持心情愉悦，避免情绪大起大落，可通过听轻音乐、书法、冥想缓解压力，调节心神；',
+                    '调：避免久坐，每小时起身活动5分钟；按揉内关穴（手腕内侧横纹上3指），每次1分钟，缓解心慌、胸闷。'
+                ]
+            },
+            spleen: {
+                title: '脾脏重点养护建议',
+                content: [
+                    '吃：多吃健脾祛湿、易消化食物，如小米、山药、南瓜、薏米、茯苓、红枣，避免生冷、油腻、辛辣食物，少吃多餐；',
+                    '睡：23点前入睡，饭后不宜立即躺下，可散步10-15分钟，避免积食，保护脾胃功能；',
+                    '动：选择温和的运动，如散步、慢跑、八段锦，重点活动腹部，每天20-30分钟，促进脾胃运化；',
+                    '乐：保持心情舒畅，避免长期思虑过多（思虑伤脾），可通过培养兴趣爱好、和家人朋友聊天缓解思虑；',
+                    '调：饭后按揉腹部（顺时针），每次5分钟，促进消化；避免过量饮水，尤其是生冷饮品，减少脾胃负担。'
+                ]
+            },
+            lung: {
+                title: '肺脏重点养护建议',
+                content: [
+                    '吃：多吃润肺止咳、滋阴润燥食物，如梨、百合、银耳、蜂蜜、杏仁、白萝卜，避免辛辣、燥热食物，多喝水；',
+                    '睡：23点前入睡，保证充足睡眠，睡前可喝一杯温蜂蜜水，滋润肺腑，避免熬夜伤肺；',
+                    '动：选择有氧运动，如快走、慢跑、游泳、深呼吸练习，每天30分钟，增强肺功能，避免在雾霾天外出运动；',
+                    '乐：保持心情舒畅，避免过度悲伤（悲伤伤肺），可通过听欢快的音乐、养花种草、户外活动调节情绪；',
+                    '调：每天做3-5次深呼吸（吸气4秒、屏息2秒、呼气6秒），滋养肺脏；避免吸烟和接触二手烟、粉尘。'
+                ]
+            },
+            kidney: {
+                title: '肾脏重点养护建议',
+                content: [
+                    '吃：多吃补肾益精、温阳散寒食物，如黑豆、黑芝麻、核桃、山药、羊肉、枸杞，避免生冷、寒凉食物，少喝浓茶、咖啡；',
+                    '睡：22:30前入睡，保证7-8小时睡眠，避免熬夜（熬夜伤肾），睡前用温水泡脚15分钟，促进血液循环；',
+                    '动：选择温和的运动，如太极拳、慢跑、散步，每天20-30分钟，避免剧烈运动和过度劳累，保护肾精；',
+                    '乐：保持心情平和，避免过度焦虑、烦躁，可通过冥想、钓鱼、听舒缓音乐缓解压力，养护肾精；',
+                    '调：避免久坐、憋尿，每小时起身活动5分钟；按揉涌泉穴（足底前1/3处），每次1分钟，滋养肾脏。'
+                ]
+            }
+        };
+        
+        // 选项点击事件
+        optionBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const questionItem = this.closest('.question-item');
+                const organ = questionItem.dataset.organ;
+                const score = parseInt(this.dataset.score);
+                
+                // 移除同题目的其他选中状态
+                const siblingBtns = questionItem.querySelectorAll('.option-btn');
+                siblingBtns.forEach(b => b.classList.remove('selected'));
+                
+                // 添加当前选中状态
+                this.classList.add('selected');
+                
+                // 更新分数
+                const oldScore = parseInt(questionItem.dataset.score || 0);
+                scores[organ] = scores[organ] - oldScore + score;
+                questionItem.dataset.score = score;
+                
+                // 更新答题数
+                if (!questionItem.dataset.answered) {
+                    questionItem.dataset.answered = 'true';
+                    answeredCount++;
+                }
+                
+                // 启用提交按钮
+                if (answeredCount === totalQuestions) {
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+        
+        // 提交答案事件
+        submitBtn.addEventListener('click', function() {
+            // 显示加载动画
+            questionCard.style.display = 'none';
+            loading.style.display = 'block';
+            
+            // 模拟数据处理
+            setTimeout(() => {
+                loading.style.display = 'none';
+                resultCard.style.display = 'block';
+                showResult();
+            }, 1500);
+        });
+        
+        // 重新自测事件
+        retryBtn.addEventListener('click', function() {
+            // 重置所有状态
+            location.reload();
+        });
+        
+        // 显示结果
+        function showResult() {
+            // 计算总分
+            const totalScore = scores.liver + scores.heart + scores.spleen + scores.lung + scores.kidney;
+            document.getElementById('total-score').textContent = `本次自测总得分：${totalScore}/${totalQuestions} · 共检测5个脏腑维度，每个维度5题`;
+            
+            // 更新各脏腑分数
+            document.getElementById('liver-score').textContent = `${scores.liver}/5`;
+            document.getElementById('heart-score').textContent = `${scores.heart}/5`;
+            document.getElementById('spleen-score').textContent = `${scores.spleen}/5`;
+            document.getElementById('lung-score').textContent = `${scores.lung}/5`;
+            document.getElementById('kidney-score').textContent = `${scores.kidney}/5`;
+            
+            // 找出分数最高的1个脏腑（只输出一个）
+            let maxScore = -1;
+            let mainOrgan = '';
+            for (const organ in scores) {
+                if (scores[organ] > maxScore) {
+                    maxScore = scores[organ];
+                    mainOrgan = organ;
+                }
+            }
+            
+            // 更新重点养护提示
+            const mainOrganText = document.getElementById('main-organ-text');
+            if (maxScore == 0) {
+                mainOrganText.textContent = '你的五脏状态良好，继续保持健康习惯哦！';
+            } else {
+                mainOrganText.textContent = `你的${organNames[mainOrgan]}需要重点养护（得分${maxScore}分）`;
+            }
+            
+            // 生成养护建议 → 只显示最高分的一个
+            const careAdvice = document.getElementById('care-advice');
+            careAdvice.innerHTML = '';
+            
+            if (maxScore > 0) {
+                const advice = careAdvices[mainOrgan];
+                let adviceHtml = `
+                    <h3 class="care-title">${advice.title}</h3>
+                    <div class="care-content">
+                `;
+                advice.content.forEach(item => {
+                    const tag = item.split('：')[0];
+                    const content = item.split('：')[1];
+                    adviceHtml += `<p><span class="care-tag">${tag}：</span>${content}</p>`;
+                });
+                adviceHtml += `</div>`;
+                careAdvice.innerHTML = adviceHtml;
+            } else {
+                // 五脏状态良好的建议
+                careAdvice.innerHTML = `
+                    <h3 class="care-title">五脏健康维持建议</h3>
+                    <div class="care-content">
+                        <p><span class="care-tag">饮食：</span>保持饮食均衡，三餐规律，多吃新鲜蔬果和优质蛋白，减少高油高盐高糖食物；</p>
+                        <p><span class="care-tag">作息：</span>继续保持规律作息，避免熬夜，保证7-8小时充足睡眠；</p>
+                        <p><span class="care-tag">运动：</span>坚持适度运动，每周至少3次，每次30分钟以上，增强体质；</p>
+                        <p><span class="care-tag">情绪：</span>保持心情愉悦，学会调节压力，避免长期焦虑、抑郁；</p>
+                        <p><span class="care-tag">习惯：</span>戒烟限酒，多喝水，保持良好的生活习惯，定期做身体检查。</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
